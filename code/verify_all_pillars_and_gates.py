@@ -41,6 +41,7 @@ def verify_workbook(path):
     book=load_workbook(path,read_only=True,data_only=False)
     index=book['Contents']
     assert 'Source Data | ' in index['A1'].value
+    assert 'Extended Data' not in str(index['A1'].value) and 'Extended Data' not in str(index['A2'].value),(path.name,index['A1'].value)
     index_rows=list(index.values)[4:]
     expected={p.name for p in SOURCE_DATA.glob(path.stem.removeprefix('Source_Data_')+'*.csv')}
     assert {r[2] for r in index_rows}==expected
@@ -221,17 +222,21 @@ def main() -> None:
     if not grid_val_p.is_file():
         failures.append("Missing public_validation_soil_aquifer_grid05_current.parquet")
 
+    hyp_sens_p = table_input("pillar3_hydrological_assumption_sensitivity_current.csv")
+    if not hyp_sens_p.is_file() or len(pd.read_csv(hyp_sens_p)) < 8:
+        failures.append("Missing or incomplete pillar3_hydrological_assumption_sensitivity_current.csv")
+
     archived_books = sorted(SOURCE_DATA.glob("Source_Data_*.xlsx"))
-    if len(archived_books) != 13:
-        failures.append("Expected 13 figure workbooks")
+    if len(archived_books) != 12:
+        failures.append("Expected 12 figure workbooks")
     book_counts = []
     for archived in archived_books:
         regenerated = OUT_PANELS / archived.name
         # A regenerated workbook uses regenerated panel CSVs where available.
         # The archived workbook always belongs to the archived source CSVs.
         book_counts.append(verify_workbook(regenerated if regenerated.is_file() else archived))
-    if sum(row["panel_tables"] for row in book_counts) != 70:
-        failures.append("Expected 70 workbook-to-CSV comparisons")
+    if sum(row["panel_tables"] for row in book_counts) != 69:
+        failures.append("Expected 69 workbook-to-CSV comparisons")
     report = {
         "panel_tables_checked": sum(row["panel_tables"] for row in book_counts),
         "workbook_data_cells_checked": sum(row["verified_data_cells"] for row in book_counts),

@@ -1,0 +1,14 @@
+arm,prisma_stage,description,count
+Arm_A_Scopus,Identification,Scopus title/abstract records screened,51791
+Arm_A_Scopus,Identification,Deduplicated brackish/irrigation candidates,3655
+Arm_A_Scopus,Screening,Full-text articles retrieved for assessment,443
+Arm_A_Scopus,Extraction,Eligible studies extracted,189
+Arm_A_Scopus,Extraction,Initial paired contrasts extracted,4216
+Arm_A_Scopus,Quality_control,"Excluded (261 confounded, 171 missing ECw, 9 acid soil)",441
+Arm_A_Scopus,Included,"Eligible Arm A contrasts (169 studies, 26 countries)",3775
+Arm_B_WoS,Identification,WoS Core Collection deduplicated reclamation/hydraulic studies,684
+Arm_B_WoS,Screening,Full-text PDFs assessed (543 corpus + 191 targeted hydraulic),734
+Arm_B_WoS,Extraction,WoS reclamation records screened,13462
+Arm_B_WoS,Extraction,Targeted hydraulic contrasts extracted (49 studies),483
+Arm_B_WoS,Quality_control,Core + supplemental + targeted hydraulic QC records,6879
+Arm_B_WoS,Included,"Included Arm B QC observations (40 countries; 1,911 modeled)",6879

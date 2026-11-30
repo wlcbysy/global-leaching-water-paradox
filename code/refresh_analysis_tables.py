@@ -76,12 +76,12 @@ def refresh_tables():
                  ('Matched seasonal soil salinity',f"{monitor['matched_strata']} strata ({monitor['paired_families']})",'—','—',
                   f"High/low {number(monitor['family_median_high_low'])}, {monitor['families_higher']} families higher, *P* = {number(monitor['paired_sign_p'],3)}"),
                  ('Soil response by year and depth','467 (25)','—','—','Subsoil/topsoil slope ratio 1.26 in year 1 and 1.76 in year 3, interaction *P* = 0.551')])
-    title = ('Extended Data Table 2. Irrigation-water thresholds retaining 90% and 80% of the fitted low-salinity response, and separate soil-salinity outcomes. '
-             'Parentheses around thresholds give 95% family-bootstrap intervals. The piecewise model uses breakpoint *t* (dS m<sup>-1</sup>) and slope *b* (m dS<sup>-1</sup>). '
-             'Seasonal monitoring ratios are dimensionless. The matched comparison uses a two-sided family sign test. Additional subsets and crop groups are reported in Supplementary Tables 3 and 4.')
+    title = ('Table S2. Irrigation-water thresholds retaining 90% and 80% of the fitted low-salinity response, and separate soil-salinity outcomes. '
+             'Parentheses around thresholds give 95% family-bootstrap intervals. The piecewise model uses breakpoint *t* (dS m<sup>-1</sup>) and slope *b* (per dS m<sup>-1</sup>). '
+             'Seasonal monitoring ratios are dimensionless. The matched comparison uses a two-sided family sign test. Additional subsets and crop groups are reported in Tables S5 and S6.')
     blocks = [title + "\n\n" + table(["Outcome and stratum", "Records (families)",
               "90% response EC<sub>w</sub> ("+UNIT+")", "80% response EC<sub>w</sub> ("+UNIT+")", "Other outcome or model parameter"], rows)]
-    blocks.append("Additional Maas–Hoffman subsets\n\n"+table(["Stratum","Model","Records (families)","90% response","80% response","Interval"], detailed_rows))
+    blocks.append("Table S5, continued. All Maas–Hoffman subsets\n\n"+table(["Stratum","Model","Records (families)","90% response","80% response","Interval"], detailed_rows))
     sar, ec = (data['family_level_sar'][key] for key in ('soil_SAR','soil_EC'))
     checks = [
         ("Field harvest", n(harvest), estimate(harvest, "ecw_star_90pct"), "90% response"),
@@ -93,11 +93,28 @@ def refresh_tables():
     ]
     blocks.append("Field and monitoring checks\\n\\n" + table(["Outcome", "Records or families", "Estimate", "Definition"], checks))
     origin = load_csv('pillar3_threshold_and_recovery_current.csv')
-    marker = 'Table 9, continued.'
+    marker = 'Table S11, continued.'
     follow = marker+' Crop thresholds, ET estimates and marginal drainage recovery. Withdrawal and net depletion relief are in km<sup>3</sup> yr<sup>-1</sup>. Positive values indicate relief. The last column gives the number of initially exceeded basins returning within budget under caps and at the specified ET ratio.'
     r9=[(r['case'],number(r['ecw_dsm'],3),number(r['et_ratio'],4),number(float(r['marginal_leach_recovery'])*100,0)+'%',
          number(r['withdrawal_relief_km3_yr']),number(r['net_capped_km3_yr']),number(r['net_et_km3_yr']),
          r['rescued_capped']+' / '+r['rescued_et']) for r in origin]
+    if table_input('pillar3_hydrological_assumption_sensitivity_current.csv').is_file():
+        hyp_labels = {
+            'transient_lr_070': 'Transient LR (0.7× steady-state)',
+            'transient_lr_050': 'Transient LR (0.5× steady-state)',
+            'actual_c_basin_cap': 'Actual-consumption cap (basin *C*<sub>act</sub>)',
+            'actual_c_cell_cap': 'Actual-consumption cap (cell *C*<sub>act</sub>)',
+            'verified_et_wue_split': 'Verified-ET-only WUE gain (sodicity-split)',
+            'verified_et_wue_pooled': 'Verified-ET-only WUE gain (pooled +21.2%)',
+            'direct_et_wue_split': 'Direct-ET-only WUE gain (sodicity-split)',
+        }
+        for hr in load_csv('pillar3_hydrological_assumption_sensitivity_current.csv'):
+            cid = hr['case_id']
+            if cid in hyp_labels:
+                et_str = number(hr.get('et_ratio_used') or 1.0016, 4)
+                r9.append((hyp_labels[cid],'3.547',et_str,'0%',
+                           number(hr['deltaF_km3_yr']),number(hr['net_relief_cap_km3_yr']),number(hr['net_relief_et_km3_yr']),
+                           hr['rescued_cap']+' / '+hr['rescued_et']))
     blocks.append(follow+'\n\n'+table(['Case','EC<sub>w</sub> ('+UNIT+')','ET ratio',
                      'Recovery','Withdrawal','Cap net','ET net','Rescued cap / ET'],r9))
     fut = defaultdict(list)
@@ -116,7 +133,7 @@ def refresh_tables():
         name={'ssp126':'SSP1-2.6','ssp370':'SSP3-7.0','ssp585':'SSP5-8.5'}[prefix]+' '+year
         r11.append((name,span(dif(ref),True),span(dif(field),True),span([float(r['sal_arid_and_gw_mha']) for r in ref],True),
                     span([float(r['withdrawal_relief_km3_yr']) for r in records])))
-    marker='Table 11, continued.'
+    marker='Table S13, continued.'
     follow=marker+' Same-run ET-minus-cap Zone III differences (Mha), capped salinity–aridity and groundwater risk (Mha), and withdrawal relief across seven thresholds (km<sup>3</sup> yr<sup>-1</sup>). Ranges [medians] span five forcings per pathway–horizon; mixed-reference and field-harvest areas match because identical basins exceed budget.'
     block11=follow+'\n\n'+table(['Pathway and horizon','Paired area, mixed reference',
                        'Paired area, field harvest','Joint risk, mixed reference','Withdrawal range, all thresholds'],r11)

@@ -10,7 +10,7 @@ Integrates (all verified local public datasets):
      gypsum (%), clay (%), and poorly/imperfectly drained fraction -> 0.5-deg grid.
   3. BGR/UNESCO WHYMAP GWR v1 (whymap_salineGW__v1_poly & whymap_GW_aquifers_v1_poly):
      flags > 5 g/L saline groundwater areas & HYGEO2 aquifer recharge tiers (11..34).
-  4. DynQual v1.0 (Jones et al., 2023 GMD / 2024 Nature Water; Zenodo 10.5281/zenodo.14675270):
+  4. DynQual v1.0 (Jones et al., 2023 GMD / 2024 Nature Climate Change; Zenodo 10.5281/zenodo.14675270):
      0.5-deg 1991-2019 annual median & p90 monthly TDS -> FAO-29 ECw (dS/m), eliminating the
      91.6% Eurasian sampling void of station-only salinity databases.
   5. CSR GRACE/GRACE-FO RL06.3 Mascons (2002-2024): linear TWSA trend (mm/yr) -> 0.5-deg & 376 basins.

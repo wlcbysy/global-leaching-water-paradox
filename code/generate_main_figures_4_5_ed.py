@@ -1,22 +1,15 @@
 #!/usr/bin/env python3
 """
-Redesigned Nature Water Main Figures 4-5 & Extended Data Figures 1-6 + Source Data CSVs:
-  - Fig4_Water_Salt_Accounting_Zones (a-d):
-      a) Global Three-Zone map (Zone I blue, Zone II #8e44ad, Zone III vermilion) + persistent GW depletion dots
-      b) Three-tier water accounting waterfall (Withdrawal -> Consumption -> Basin depletion) with sensitivity & CI bars
-      c) Named 12-basin pre -> post stress ratios (Demand / SBWA)
-      d) Top-8 countries net fresh withdrawal relief (Delta_F + conditional H_wd hatched) + Zone III share
-  - Fig5_Limits_Salt_Future (a-d):
-      a) SSP5-8.5 2050 Zone III GCM-agreement fraction map (colorbar below)
-      b) Global salt import & unfunded salt-export obligation pre vs post intervention
-      c) Future Zone III Mha across SSPs & horizons (individual GCM points + median bars + baseline dashed)
-      d) Future rescued & still-exceeded basin counts across SSPs & horizons (single axis)
-  - ED_Fig1_PRISMA_Funnel_Bias (Arm B updated to 7,139 rows)
-  - ED_Fig2_Hydrological_Validation (GRACE, Jasechko 1,693 aquifers, 4-GHM, EFR/Inflow, Salt area, Jensen V_leach-ECw curve)
-  - ED_Fig3_Empirical_Sites_AOA (Site overlay + AOA map + PCA biplot)
-  - ED_Fig4_ArmA_Sensitivity (9-subset ECw*90 forest, MH vs Logistic, other_cereals, SARw coupling, LOCO)
-  - ED_Fig5_ArmB_Clay_LOCO (Clay texture moderation + LOCO bounds)
-  - ED_Fig6_Pillar3_Sensitivity_Tornado (12-regime Delta_F, H_cons, and rescued-basin sensitivity)
+Journal of Hydrology Main Figures 4-5 & Supplementary Figures S1-S7 + Source Data CSVs:
+  - Fig4_Water_Salt_Accounting_Zones (a-d)
+  - Fig5_Limits_Salt_Future (a-d)
+  - ED_Fig1_Hydrological_Validation
+  - ED_Fig1_PRISMA_Funnel_Bias
+  - ED_Fig2_Empirical_Sites_AOA
+  - ED_Fig3_ArmA_Sensitivity
+  - ED_Fig4_ArmB_Robustness_WaterRegime
+  - ED_Fig5_Pillar3_Sensitivity_Tornado
+  - ED_Fig6_Observed_Budgets_Soil_Prescriptions
 """
 
 from __future__ import annotations
@@ -1192,27 +1185,123 @@ def build_ed_fig1() -> None:
     arma = pd.read_csv(HARMONIZED / "armA_extracted_current.csv", low_memory=False)
     armb = pd.read_csv(grid_input("pillar2_armB_merged_current.csv"), low_memory=False)
 
-    fig = plt.figure(figsize=(179 / 25.4, 118 / 25.4))
+    from matplotlib.patches import FancyBboxPatch
+    pr_df = pd.read_csv(SOURCE_DATA / "ED_Fig2A_prisma_counts.csv")
+    p_vals = pr_df["count"].astype(int).tolist()
+    n_screened_a, n_cand_a, n_arma_shards, n_elig_a = p_vals[0], p_vals[1], p_vals[2], p_vals[3]
+    n_wos_studies, n_armb_pdfs_tot = p_vals[7], p_vals[8]
+    n_armb_shards = 191
+    n_wos_pdfs = n_armb_pdfs_tot - n_armb_shards
+    n_bf_st = 47
+    sc_b = p2a["source_corpus_counts"]
+    n_master_b = int(sc_b.get("core_reclamation_corpus", sc_b.get("master_csv", 0)))
+    n_econ_b = int(sc_b.get("supplemental_hydraulic_corpus", sc_b.get("econ_harmonized", 0)))
+    n_bf_merged = int(sc_b.get("targeted_hydraulic_backfill", sc_b.get("armB_subagent_backfill", 0)))
+    fig = plt.figure(figsize=(179 / 25.4, 134 / 25.4))
 
-    # Panel a: Conserved Contrast Corpus Waterfall (all bars in k contrasts)
-    add_fig_panel_label(fig, 0.010, 0.980, "a")
-    ax_a = fig.add_axes([0.305, 0.578, 0.675, 0.375])
-    screening = pd.read_csv(SOURCE_DATA / "ED_Fig3A_prisma_counts.csv")
-    stages = screening["stage"].tolist()
-    source_counts = armb["source_corpus"].value_counts()
-    backfill = int(source_counts["targeted_hydraulic_backfill"])
-    counts = [len(arma), p2b["usable_rows_total"], len(armb) - backfill, backfill, len(armb)]
-    cols = [PALETTE["sky"], PALETTE["blue"], "#4A7C59", PALETTE["amber"], PALETTE["teal"]]
-    ya = np.arange(len(stages))[::-1]
-    ax_a.grid(axis="x", color="#EEF1F4", lw=0.45, zorder=0.3)
-    ax_a.barh(ya, counts, height=0.58, color=cols, alpha=0.92, zorder=2.5)
-    for yi, cnt in zip(ya, counts):
-        ax_a.text(cnt + 110, yi, f"{cnt:,}", va="center", ha="left", fontsize=6.2, fontweight="bold", color="#222222")
-    ax_a.set_yticks(ya)
-    ax_a.set_yticklabels(stages, fontsize=5.6)
-    ax_a.set_xlim(0, 8150)
-    ax_a.tick_params(axis="x", labelsize=5.6)
-    ax_a.set_xlabel(r"Effect-size contrast count ($\mathit{k}$)", fontsize=6.2, labelpad=2.0)
+    # Panel a: Dual-Arm PRISMA 2020 Four-Stage Flow Diagram (Arm A Scopus | Arm B Web of Science)
+    add_fig_panel_label(fig, 0.010, 0.985, "a")
+    ax_a = fig.add_axes([0.042, 0.515, 0.946, 0.455])
+    ax_a.set_xlim(0.0, 1.0)
+    ax_a.set_ylim(0.0, 1.0)
+    ax_a.axis("off")
+    ax_a.set_xticks([])
+    ax_a.set_yticks([])
+
+    def _draw_box(ax, x, y, w, h, text, fc, ec, lw=0.75, text_color="#1A1A1A", fs=5.15, bold=False):
+        box = FancyBboxPatch(
+            (x, y), w, h,
+            boxstyle="round,pad=0.008,rounding_size=0.015",
+            facecolor=fc, edgecolor=ec, linewidth=lw, zorder=2.5,
+        )
+        ax.add_patch(box)
+        ax.text(
+            x + w / 2.0, y + h / 2.0, text,
+            ha="center", va="center", fontsize=fs,
+            fontweight="bold" if bold else "normal",
+            color=text_color, linespacing=1.18, zorder=3.0,
+        )
+
+    def _draw_arrow(ax, x0, y0, x1, y1, color="#555555", lw=0.75):
+        ax.annotate(
+            "", xy=(x1, y1), xytext=(x0, y0),
+            arrowprops={"arrowstyle": "-|>,head_width=0.18,head_length=0.28", "color": color, "lw": lw, "shrinkA": 0, "shrinkB": 0},
+            zorder=2.2,
+        )
+
+    # Column headers
+    _draw_box(ax_a, 0.090, 0.905, 0.415, 0.075, "Arm A: Brackish-water thresholds (Scopus)", "#1D5B79", "#144259", text_color="#FFFFFF", fs=5.5, bold=True)
+    _draw_box(ax_a, 0.545, 0.905, 0.440, 0.075, "Arm B: Soil hydraulics & WUE–ET (Web of Science)", "#2B6A4F", "#1B4634", text_color="#FFFFFF", fs=5.5, bold=True)
+
+    # Left stage tags
+    stage_y = [0.765, 0.545, 0.320, 0.085]
+    stage_labels = ["Identification", "Extraction", "Quality control", "Included"]
+    for sy, sl in zip(stage_y, stage_labels):
+        ax_a.text(0.042, sy, sl, ha="center", va="center", fontsize=5.1, fontweight="bold", color="#333333", rotation=90)
+
+    # Arm A boxes (x=0.090..0.505)
+    _draw_box(
+        ax_a, 0.090, 0.680, 0.415, 0.175,
+        f"Scopus title/abstract records screened: {n_screened_a:,}\n"
+        f"Deduplicated brackish candidates: {n_cand_a:,}\n"
+        f"Full-text articles retrieved for assessment: {n_arma_shards}",
+        "#EEF6FA", "#4D8FAC",
+    )
+    _draw_box(
+        ax_a, 0.090, 0.460, 0.415, 0.165,
+        f"Eligible full-text studies extracted: {n_elig_a}\n"
+        f"Initial paired brackish vs freshwater contrasts: {len(arma):,}\n"
+        f"(80 multi-year families resolved +1,251 drainage & 334 EC pairs)",
+        "#E1F0F7", "#3A7CA5",
+    )
+    _draw_box(
+        ax_a, 0.090, 0.230, 0.415, 0.175,
+        f"12 prespecified criteria applied (−{len(arma) - p2b['usable_rows_total']} contrasts):\n"
+        f"261 confounded design · 171 unverifiable ECw/TDS · 9 acid soils\n"
+        f"Physical yield ceilings & depth-horizon validation",
+        "#F9F3EC", "#C27D38",
+    )
+    _draw_box(
+        ax_a, 0.090, 0.015, 0.415, 0.155,
+        f"Arm A included: {p2b['usable_rows_total']:,} contrasts ({p2b['usable_studies_total']} studies, {len(p2b['countries_represented'])} countries)\n"
+        f"Continuous field harvest: 730 (96 cl.); soil ECe/EC1:5: 888",
+        "#D4E9F4", "#1D5B79", lw=0.95, bold=True,
+    )
+
+    # Arm B boxes (x=0.545..0.985)
+    _draw_box(
+        ax_a, 0.545, 0.680, 0.440, 0.175,
+        f"WoS Core Collection deduplicated studies: {n_wos_studies} ({n_wos_pdfs} PDFs)\n"
+        f"Targeted hydraulic full-text PDFs added: {n_armb_shards}\n"
+        f"(Ks, infiltration rate, bulk density, leaching, WUE/ET)",
+        "#EDF7F2", "#4B8F72",
+    )
+    _draw_box(
+        ax_a, 0.545, 0.460, 0.440, 0.165,
+        f"WoS reclamation corpus screened: 13,462 records\n"
+        f"Targeted hydraulic extraction: {n_bf_st + 2} studies (483 contrasts)\n"
+        f"Country & denominator audit across 40 countries",
+        "#DFF1E8", "#357A5B",
+    )
+    _draw_box(
+        ax_a, 0.545, 0.230, 0.440, 0.175,
+        f"12 criteria & metric separation (−35 non-WUE, −7 depth, −14 outlier):\n"
+        f"{n_master_b:,} core + {n_econ_b:,} supplemental + {n_bf_merged} targeted hydraulic\n"
+        f"93-study (91-family) WUE/ET denominator verification",
+        "#F9F3EC", "#C27D38",
+    )
+    _draw_box(
+        ax_a, 0.545, 0.015, 0.440, 0.155,
+        f"Arm B included: {p2a['total_merged_rows']:,} QC observations (exact var.: {p2a['exact_variance_rows']:,})\n"
+        f"1,911 modeled (Ks, inf., BD, WUE, LE); 28 verified-ET families",
+        "#D2EBDF", "#2B6A4F", lw=0.95, bold=True,
+    )
+
+    # Vertical connectors
+    for cx, col_ar in [(0.2975, "#2C6E91"), (0.765, "#2B6A4F")]:
+        _draw_arrow(ax_a, cx, 0.680, cx, 0.629, color=col_ar)
+        _draw_arrow(ax_a, cx, 0.460, cx, 0.409, color=col_ar)
+        _draw_arrow(ax_a, cx, 0.230, cx, 0.174, color=col_ar)
 
     # Panel b: Arm A Dose-Adjusted Strict Exact-Variance Yield Residual Funnel (k=298, 30 cl.)
     add_fig_panel_label(fig, 0.010, 0.495, "b")
@@ -1319,10 +1408,10 @@ def build_ed_fig1() -> None:
     ax_c.set_ylabel("Precision (1/SE)", fontsize=6.0, labelpad=2.0)
 
     SUP_SRC_DIR.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame({"stage": stages, "count": counts}).to_csv(SUP_SRC_DIR / "ED_Fig3A_prisma_counts.csv", index=False)
-    r_y[["family_id", "metric_name", "lnRR", "resid_lnRR", "se"]].to_csv(SUP_SRC_DIR / "ED_Fig3B_arma_yield_funnel.csv", index=False)
-    hyd_b[["family_id", "metric_bucket", "lnRR", "resid_lnRR", "se"]].to_csv(SUP_SRC_DIR / "ED_Fig3C_armb_hydraulic_funnel.csv", index=False)
-    save_pub_figure(fig, SUP_DIR / "ED_Fig3_PRISMA_Funnel_Bias.pdf", SUP_DIR / "ED_Fig3_PRISMA_Funnel_Bias.png", "ED_Fig3")
+    pr_df.to_csv(SUP_SRC_DIR / "ED_Fig2A_prisma_counts.csv", index=False)
+    r_y[["family_id", "metric_name", "lnRR", "resid_lnRR", "se"]].to_csv(SUP_SRC_DIR / "ED_Fig2B_arma_yield_funnel.csv", index=False)
+    hyd_b[["family_id", "metric_bucket", "lnRR", "resid_lnRR", "se"]].to_csv(SUP_SRC_DIR / "ED_Fig2C_armb_hydraulic_funnel.csv", index=False)
+    save_pub_figure(fig, SUP_DIR / "ED_Fig2_PRISMA_Funnel_Bias.pdf", SUP_DIR / "ED_Fig2_PRISMA_Funnel_Bias.png", "ED_Fig2")
 
 
 def build_ed_fig2() -> None:
@@ -1479,18 +1568,18 @@ def build_ed_fig2() -> None:
     ja = hv["jasechko_2024_1693_aquifer_systems_validation"]
     ax_f.text(0.04, 0.96, f"Med: +{ja['non_depletion_basins_median_dtw_m_yr']*100:.1f} vs +{ja['gw_depletion_basins_median_dtw_m_yr']*100:.1f}\n{fmt_p(ja['mannwhitney_greater_p'])}, $\\mathit{{\\rho}}$ = {ja['spearman_r_vs_neg_watergap_gws']:+.2f}", transform=ax_f.transAxes, va="top", fontsize=5.2, color="#222222", bbox={"boxstyle": "square,pad=0.10", "facecolor": "white", "edgecolor": "none", "alpha": 0.85}, zorder=5.0)
 
-    curve_df.to_csv(SUP_SRC_DIR / "ED_Fig2A_vleach_ecw_curve.csv", index=False)
-    pd.DataFrame({"definition": s_lbls, "area_mha": s_vals}).to_csv(SUP_SRC_DIR / "ED_Fig2B_salt_area_defs.csv", index=False)
-    pd.DataFrame({"regime": c_lbls_full, "exceeded_basins": c_vals}).to_csv(SUP_SRC_DIR / "ED_Fig2C_closure_sensitivity.csv", index=False)
-    ghm.to_csv(SUP_SRC_DIR / "ED_Fig2D_multighm.csv", index=False)
-    bv[["aware_basin_idx", "NAME", "gw_depletion_active", "grace_mean_twsa_mm_yr", "jasechko_aq_median_dtw_m_yr"]].to_csv(SUP_SRC_DIR / "ED_Fig2EF_grace_jasechko.csv", index=False)
-    save_pub_figure(fig, SUP_DIR / "ED_Fig2_Hydrological_Validation.pdf", SUP_DIR / "ED_Fig2_Hydrological_Validation.png", "ED_Fig2")
+    curve_df.to_csv(SUP_SRC_DIR / "ED_Fig1A_vleach_ecw_curve.csv", index=False)
+    pd.DataFrame({"definition": s_lbls, "area_mha": s_vals}).to_csv(SUP_SRC_DIR / "ED_Fig1B_salt_area_defs.csv", index=False)
+    pd.DataFrame({"regime": c_lbls_full, "exceeded_basins": c_vals}).to_csv(SUP_SRC_DIR / "ED_Fig1C_closure_sensitivity.csv", index=False)
+    ghm.to_csv(SUP_SRC_DIR / "ED_Fig1D_multighm.csv", index=False)
+    bv[["aware_basin_idx", "NAME", "gw_depletion_active", "grace_mean_twsa_mm_yr", "jasechko_aq_median_dtw_m_yr"]].to_csv(SUP_SRC_DIR / "ED_Fig1EF_grace_jasechko.csv", index=False)
+    save_pub_figure(fig, SUP_DIR / "ED_Fig1_Hydrological_Validation.pdf", SUP_DIR / "ED_Fig1_Hydrological_Validation.png", "ED_Fig1")
 
 
 def build_ed_fig3() -> None:
     p2b = json.loads((table_input("pillar2_armA_ecw_results_current.json")).read_text(encoding="utf-8"))
     grid = pd.read_parquet(grid_input("pillar3_grid05_zoning_current.parquet"))
-    sites = pd.read_csv(SOURCE_DATA / "ED_Fig4A_empirical_sites.csv")
+    sites = pd.read_csv(SOURCE_DATA / "ED_Fig3A_empirical_sites.csv")
     armA_pts = sites.loc[sites.arm.eq("ArmA_brackish"), ["lat", "lon"]].rename(columns={"lat": "lat_dd", "lon": "lon_dd"})
     armb_pts = sites.loc[sites.arm.eq("ArmB_hydraulic"), ["lat", "lon"]].rename(columns={"lat": "lat_final", "lon": "lon_final"})
 
@@ -1667,13 +1756,13 @@ def build_ed_fig3() -> None:
         armA_pts[["lat_dd", "lon_dd"]].rename(columns={"lat_dd": "lat", "lon_dd": "lon"}).assign(arm="ArmA_brackish"),
         armb_pts[["lat_final", "lon_final"]].rename(columns={"lat_final": "lat", "lon_final": "lon"}).assign(arm="ArmB_hydraulic"),
     ], ignore_index=True)
-    sites_out[["arm", "lat", "lon"]].to_csv(SUP_SRC_DIR / "ED_Fig4A_empirical_sites.csv", index=False)
-    target[["r", "c", "lat", "lon", "salt_irrig_ha", "management_zone_baseline", "nn_di", "inside_aoa", "pc1", "pc2"]].to_csv(SUP_SRC_DIR / "ED_Fig4BC_aoa_pca.csv", index=False)
+    sites_out[["arm", "lat", "lon"]].to_csv(SUP_SRC_DIR / "ED_Fig3A_empirical_sites.csv", index=False)
+    target[["r", "c", "lat", "lon", "salt_irrig_ha", "management_zone_baseline", "nn_di", "inside_aoa", "pc1", "pc2"]].to_csv(SUP_SRC_DIR / "ED_Fig3BC_aoa_pca.csv", index=False)
     train.assign(pc1=pc_tr[:,0],pc2=pc_tr[:,1])[["r","c","lat","lon","pc1","pc2"]+fcols].to_csv(
-        SUP_SRC_DIR / "ED_Fig4C_empirical_pca.csv", index=False)
+        SUP_SRC_DIR / "ED_Fig3C_empirical_pca.csv", index=False)
     pd.DataFrame(dict(variable=fcols,pc1_loading=pca.components_[0],pc2_loading=pca.components_[1],
-                      empirical_mean=mu,empirical_sd=sd)).to_csv(SUP_SRC_DIR/"ED_Fig4C_loadings.csv", index=False)
-    save_pub_figure(fig, SUP_DIR / "ED_Fig4_Empirical_Sites_AOA.pdf", SUP_DIR / "ED_Fig4_Empirical_Sites_AOA.png", "ED_Fig4")
+                      empirical_mean=mu,empirical_sd=sd)).to_csv(SUP_SRC_DIR/"ED_Fig3C_loadings.csv", index=False)
+    save_pub_figure(fig, SUP_DIR / "ED_Fig3_Empirical_Sites_AOA.pdf", SUP_DIR / "ED_Fig3_Empirical_Sites_AOA.png", "ED_Fig3")
 
 
 def build_ed_fig4() -> None:
@@ -1999,22 +2088,22 @@ def build_ed_fig4() -> None:
     ax_f.tick_params(axis="x", labelsize=5.2)
     ax_f.set_xlabel(r"Salinity-slope difference (lnRR per dS m$^{-1}$)", fontsize=5.8, labelpad=2.0)
 
-    pd.DataFrame(s_rows).to_csv(SUP_SRC_DIR / "ED_Fig5A_arma_subsets.csv", index=False)
+    pd.DataFrame(s_rows).to_csv(SUP_SRC_DIR / "ED_Fig4A_arma_subsets.csv", index=False)
     pd.DataFrame({
         "ecw": ec_g,
         "ry_mh_continuous": ry_mh_c,
         "ry_logistic_continuous": ry_lg_c,
         "ry_mh_pooled": ry_mh_p,
         "ry_logistic_pooled": ry_lg_p,
-    }).to_csv(SUP_SRC_DIR / "ED_Fig5B_mh_vs_logistic.csv", index=False)
+    }).to_csv(SUP_SRC_DIR / "ED_Fig4B_mh_vs_logistic.csv", index=False)
     raw_bins_df[["bin", "mean_ecw", "raw_mean_ry", "raw_ci_lo", "raw_ci_hi", "k", "n_clusters", "series"]].to_csv(
-        SUP_SRC_DIR / "ED_Fig5B_raw_binned_means.csv", index=False
+        SUP_SRC_DIR / "ED_Fig4B_raw_binned_means.csv", index=False
     )
-    pd.DataFrame(c7_rows).to_csv(SUP_SRC_DIR / "ED_Fig5C_crop7_kemp.csv", index=False)
-    pd.DataFrame(sar_rows).to_csv(SUP_SRC_DIR / "ED_Fig5D_sarw_coupling.csv", index=False)
-    det.to_csv(SUP_SRC_DIR / "ED_Fig5E_arma_loco.csv", index=False)
-    pd.DataFrame(sg_rows).to_csv(SUP_SRC_DIR / "ED_Fig5F_env_duration_subgroups.csv", index=False)
-    save_pub_figure(fig, SUP_DIR / "ED_Fig5_ArmA_Sensitivity.pdf", SUP_DIR / "ED_Fig5_ArmA_Sensitivity.png", "ED_Fig5")
+    pd.DataFrame(c7_rows).to_csv(SUP_SRC_DIR / "ED_Fig4C_crop7_kemp.csv", index=False)
+    pd.DataFrame(sar_rows).to_csv(SUP_SRC_DIR / "ED_Fig4D_sarw_coupling.csv", index=False)
+    det.to_csv(SUP_SRC_DIR / "ED_Fig4E_arma_loco.csv", index=False)
+    pd.DataFrame(sg_rows).to_csv(SUP_SRC_DIR / "ED_Fig4F_env_duration_subgroups.csv", index=False)
+    save_pub_figure(fig, SUP_DIR / "ED_Fig4_ArmA_Sensitivity.pdf", SUP_DIR / "ED_Fig4_ArmA_Sensitivity.png", "ED_Fig4")
 
 
 def build_ed_fig5() -> None:
@@ -2154,19 +2243,19 @@ def build_ed_fig5() -> None:
     ax_c.set_xticklabels(["0%", "+50%", "+150%", "+350%"], fontsize=5.3)
     ax_c.set_xlabel("REML effect (%, lnRR scale)", fontsize=5.8, labelpad=2.0)
 
-    pd.DataFrame(lrows).to_csv(SUP_SRC_DIR / "ED_Fig6A_armb_loco.csv", index=False)
-    pg.to_csv(SUP_SRC_DIR / "ED_Fig6B_armb_esp.csv", index=False)
+    pd.DataFrame(lrows).to_csv(SUP_SRC_DIR / "ED_Fig5A_armb_loco.csv", index=False)
+    pg.to_csv(SUP_SRC_DIR / "ED_Fig5B_armb_esp.csv", index=False)
     ks_pts[["family_id", "amendment_group", "initial_esp_pct", "lnRR", "lnRR_adj"]].to_csv(
-        SUP_SRC_DIR / "ED_Fig6B_observations.csv", index=False)
+        SUP_SRC_DIR / "ED_Fig5B_observations.csv", index=False)
     pd.DataFrame([dict(endpoint=endpoint, **record) for endpoint, result in loco.items()
-                  for record in result["details"]]).to_csv(SUP_SRC_DIR / "ED_Fig6A_country_estimates.csv", index=False)
-    pd.DataFrame(wr_rows).to_csv(SUP_SRC_DIR / "ED_Fig6C_armb_water_regime.csv", index=False)
+                  for record in result["details"]]).to_csv(SUP_SRC_DIR / "ED_Fig5A_country_estimates.csv", index=False)
+    pd.DataFrame(wr_rows).to_csv(SUP_SRC_DIR / "ED_Fig5C_armb_water_regime.csv", index=False)
     from generate_main_figures_1_3 import plot_amendment_strata
     add_fig_panel_label(fig, 0.010, 0.515, "d")
     axes = [fig.add_axes([x, y, 0.365, 0.168]) for y in (0.312, 0.068) for x in (0.125, 0.618)]
     strata = pd.read_csv(table_input("pillar2_armB_subgroup_summary_current.csv"))
-    plot_amendment_strata(strata, axes).to_csv(SUP_SRC_DIR/"ED_Fig6D_sodicity_amendment_matrix.csv",index=False)
-    save_pub_figure(fig, SUP_DIR / "ED_Fig6_ArmB_Robustness_WaterRegime.pdf", SUP_DIR / "ED_Fig6_ArmB_Robustness_WaterRegime.png", "ED_Fig6")
+    plot_amendment_strata(strata, axes).to_csv(SUP_SRC_DIR/"ED_Fig5D_sodicity_amendment_matrix.csv",index=False)
+    save_pub_figure(fig, SUP_DIR / "ED_Fig5_ArmB_Robustness_WaterRegime.pdf", SUP_DIR / "ED_Fig5_ArmB_Robustness_WaterRegime.png", "ED_Fig5")
 
 
 def build_ed_fig6() -> None:
@@ -2242,7 +2331,7 @@ def build_ed_fig6() -> None:
             ax.text(0.98, 0.02, "Actual ET: 0 rescued (all 12)", transform=ax.transAxes, ha="right", va="bottom", fontsize=5.15, fontweight="bold", color="#A61C28", bbox={"boxstyle": "square,pad=0.10", "facecolor": "white", "edgecolor": "none", "alpha": 0.92}, zorder=6.5)
 
     ck = pd.read_csv(table_input("pillar3_threshold_and_recovery_current.csv"))
-    ck.to_csv(SUP_SRC_DIR / "ED_Fig7_threshold_recovery.csv", index=False)
+    ck.to_csv(SUP_SRC_DIR / "ED_Fig6_threshold_recovery.csv", index=False)
     add_fig_panel_label(fig, 0.010, 0.420, "d")
     add_fig_panel_label(fig, 0.512, 0.420, "e")
 
@@ -2282,8 +2371,8 @@ def build_ed_fig6() -> None:
     ax_r.set_xlabel("Same-basin leaching recovery (%)", fontsize=5.8, labelpad=2.0)
     ax_r.set_ylabel(r"Verified-ET net relief (km$^3$ yr$^{-1}$)", fontsize=5.8, labelpad=2.0)
 
-    sens.to_csv(SUP_SRC_DIR / "ED_Fig7_pillar3_sensitivity.csv", index=False)
-    save_pub_figure(fig, SUP_DIR / "ED_Fig7_Pillar3_Sensitivity_Tornado.pdf", SUP_DIR / "ED_Fig7_Pillar3_Sensitivity_Tornado.png", "ED_Fig7")
+    sens.to_csv(SUP_SRC_DIR / "ED_Fig6_pillar3_sensitivity.csv", index=False)
+    save_pub_figure(fig, SUP_DIR / "ED_Fig6_Pillar3_Sensitivity_Tornado.pdf", SUP_DIR / "ED_Fig6_Pillar3_Sensitivity_Tornado.png", "ED_Fig6")
 
 
 def build_ed_fig7() -> None:
@@ -2423,7 +2512,7 @@ def build_ed_fig7() -> None:
     ax_d.set_ylabel("Salt-affected cropland (Mha)", fontsize=5.9, labelpad=2.0)
     ax_d.legend(loc="upper right", ncol=2, frameon=False, fontsize=5.15, handlelength=0.9, handletextpad=0.22, columnspacing=0.60)
 
-    pd.DataFrame(lv_recs).to_csv(SUP_SRC_DIR / "ED_Fig8A_la_violada.csv", index=False)
+    pd.DataFrame(lv_recs).to_csv(SUP_SRC_DIR / "ED_Fig7A_la_violada.csv", index=False)
     pd.DataFrame([{
         "case_id": het["case_id"],
         "diversion_salt_kt_yr": het["field_salt_input_kt_yr"],
@@ -2433,14 +2522,14 @@ def build_ed_fig7() -> None:
         "outlet_other_kt_yr": round(het_other * 1000.0, 1),
         "internal_sink_kt_yr": het["internal_transfer_or_storage_kt_yr"],
         "modeled_sin_pre_kt_yr": het["model_matched_sin_pre_kt_yr"],
-    }]).to_csv(SUP_SRC_DIR / "ED_Fig8B_hetao_seasonal.csv", index=False)
-    lf_df.to_csv(SUP_SRC_DIR / "ED_Fig8C_ucrb_lees_ferry.csv", index=False)
-    p_df.to_csv(SUP_SRC_DIR / "ED_Fig8D_zone_prescriptions.csv", index=False)
-    save_pub_figure(fig, SUP_DIR / "ED_Fig8_Observed_Budgets_Soil_Prescriptions.pdf", SUP_DIR / "ED_Fig8_Observed_Budgets_Soil_Prescriptions.png", "ED_Fig8")
+    }]).to_csv(SUP_SRC_DIR / "ED_Fig7B_hetao_seasonal.csv", index=False)
+    lf_df.to_csv(SUP_SRC_DIR / "ED_Fig7C_ucrb_lees_ferry.csv", index=False)
+    p_df.to_csv(SUP_SRC_DIR / "ED_Fig7D_zone_prescriptions.csv", index=False)
+    save_pub_figure(fig, SUP_DIR / "ED_Fig7_Observed_Budgets_Soil_Prescriptions.pdf", SUP_DIR / "ED_Fig7_Observed_Budgets_Soil_Prescriptions.png", "ED_Fig7")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate Nature Water Main Figures 4-5 & ED Figures 1-7.")
+    parser = argparse.ArgumentParser(description="Generate Journal of Hydrology Main Figures 4-5 & Supplementary Figures S1-S7.")
     parser.add_argument("--only", choices=["fig4", "fig5", "ed_fig1", "ed_fig2", "ed_fig3", "ed_fig4", "ed_fig5", "ed_fig6", "ed_fig7", "ed_batch", "all"], default="all")
     args = parser.parse_args()
 

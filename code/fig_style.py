@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Shared publication-grade plotting utilities for the Nature Water manuscript.
+Shared publication-grade plotting utilities for the Journal of Hydrology manuscript.
 Enforces global Arial typography, pdf.fonttype=42, Okabe-Ito/NPG colorblind-safe palettes,
 SI negative-exponent labels, zero subplot titles, and automatic text-overlap auditing.
 """

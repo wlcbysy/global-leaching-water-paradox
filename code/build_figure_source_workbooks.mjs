@@ -1,4 +1,4 @@
-/** Build the 13 figure workbooks from the released or regenerated panel CSVs. */
+/** Build the 12 figure workbooks from the released or regenerated panel CSVs. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,14 +15,13 @@ const figures = [
   ['Fig3', 'Figure 3', 'Hydraulic response, salt transport and audited water use'],
   ['Fig4', 'Figure 4', 'Withdrawals, depletion and baseline water budgets'],
   ['Fig5', 'Figure 5', 'Paired climate projections and two-boundary salt budgets'],
-  ['ED_Fig1', 'Extended Data Figure 1', 'Baseline, blending assumptions and budget components'],
-  ['ED_Fig2', 'Extended Data Figure 2', 'Water-budget sensitivity and groundwater comparisons'],
-  ['ED_Fig3', 'Extended Data Figure 3', 'Evidence selection and residual diagnostics'],
-  ['ED_Fig4', 'Extended Data Figure 4', 'Trial locations and area of applicability'],
-  ['ED_Fig5', 'Extended Data Figure 5', 'Threshold and family-level moderator checks'],
-  ['ED_Fig6', 'Extended Data Figure 6', 'Hydraulic responses by soil and amendment'],
-  ['ED_Fig7', 'Extended Data Figure 7', 'Water-supply, ET and drainage-recovery scenarios'],
-  ['ED_Fig8', 'Extended Data Figure 8', 'Observed district and catchment salt budgets']
+  ['ED_Fig1', 'Supplementary Figure S1', 'Water-budget sensitivity and groundwater comparisons'],
+  ['ED_Fig2', 'Supplementary Figure S2', 'Evidence selection and residual diagnostics'],
+  ['ED_Fig3', 'Supplementary Figure S3', 'Trial locations and area of applicability'],
+  ['ED_Fig4', 'Supplementary Figure S4', 'Threshold and family-level moderator checks'],
+  ['ED_Fig5', 'Supplementary Figure S5', 'Hydraulic responses by soil and amendment'],
+  ['ED_Fig6', 'Supplementary Figure S6', 'Water-supply, ET and drainage-recovery scenarios'],
+  ['ED_Fig7', 'Supplementary Figure S7', 'Observed district and catchment salt budgets']
 ];
 
 // Use the same Python environment as the statistical models. Identifiers and
@@ -77,7 +76,7 @@ for filename in files:
     file = Path(filename)
     stem = file.stem[len(key):]
     panel, _, label = stem.partition("_")
-    panel = panel or ("Schematic" if key == "ED_Fig1" else "D-E" if "threshold_recovery" in stem else "A-C")
+    panel = panel or ("D-E" if "threshold_recovery" in stem else "A-C")
     title = (panel + " " + label.replace("_", " "))[:31].strip()
     if title in book.sheetnames:
         raise ValueError("Duplicate worksheet " + title)

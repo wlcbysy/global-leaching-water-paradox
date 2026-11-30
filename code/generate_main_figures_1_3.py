@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """
-Redesigned Nature Water Main Figures 1-3 & Supplementary Fig. 1 + Source Data CSVs:
-  - FigS1_Conceptual_Framework_Three_Tier (Supplementary Fig. 1):
-      3-column horizontal schematic of leaching-water paradox, intervention levers, and three-tier accounting
+Journal of Hydrology Main Figures 1-3 + Source Data CSVs:
   - Fig1_Leaching_Paradox_Salt_Debt (a-d):
       a) Global curved 0.5-degree Robinson basin-closure globe (376 major basins) + continuous 0.5 deg latitudinal area ribbon + 100% proportion bar
       b) Log-log basin demand+leaching vs SBWA (with top SBWA KDE, all 4 leaching-flipped vertical stems, and 6 extreme-arid edge triangles)
@@ -80,138 +78,6 @@ BASIN_NAME_MAP = {
     5870: "Atrak (IR)",
     6410: "Mid Nile Delta (EG)",
 }
-
-
-def build_figS1_schematic() -> None:
-    """Render Supplementary Fig. 1: standalone conceptual framework of the leaching-water paradox and three-tier accounting."""
-    p1 = json.loads((table_input("pillar1_global_summary_current.json")).read_text(encoding="utf-8"))
-    p1b = json.loads((table_input("pillar1b_salt_debt_closure_sensitivity_current.json")).read_text(encoding="utf-8"))
-    p2a = json.loads((table_input("pillar2_armB_hydraulic_results_current.json")).read_text(encoding="utf-8"))
-    p2b = json.loads((table_input("pillar2_armA_ecw_results_current.json")).read_text(encoding="utf-8"))
-    p3 = json.loads((table_input("pillar3_global_summary_current.json")).read_text(encoding="utf-8"))
-
-    cd = p1b["closure_decomposition"]
-    sd_acc = p1b["salt_debt_accounting"]
-    vl_amb = float(p1["physical_leaching_demand_V_leach_km3_yr"]["ambient_observed_water_ec"])
-    vl_salt = float(p1b["ambient_vleach_jensen_inequality"]["ambient_vleach_salt_cells_km3_yr"])
-    s_in_pre = float(sd_acc["total_irrigation_salt_input_salt_cells_mt_yr"])
-    debt_mt = float(sd_acc["total_salt_debt_mt_yr"])
-    debt_pct = float(sd_acc["unfunded_share_of_salt_input"]) * 100.0
-    n_exc = int(cd["baseline_blue_water_exceeded_basins"])
-    n_maj = int(cd["major_salt_basins_ge10kha"])
-
-    ecw_star = float(p2b["dose_response_absolute"]["continuous"]["ecw_star_90pct_dsm"])
-    ks_row = next(r for r in p2a["headline_all_endpoints"] if r["endpoint"] == "ks_saturated")
-    wue_row = next(r for r in p2a["headline_all_endpoints"] if r["endpoint"] == "wue_or_iwue")
-    ks_pct = float(ks_row["pct_change"])
-    wue_pct = float(wue_row["pct_change"])
-
-    wat = p3["water_accounting_three_tier"]
-    wd = wat["withdrawal_tier_km3_yr"]
-    cn = wat["consumption_tier_km3_yr"]
-    gs = p3["global_salt_affected_croplands_savings"]
-    d_f = float(wd["deltaF_net_brackish_fresh_withdrawal_saving"])
-    p_pen = float(wd["P_leaching_penalty"])
-    h_wd = float(wd["H_wd_conditional_equal_yield_hydraulic_withdrawal_saving"])
-    h_cons = float(cn["H_cons_conditional_equal_yield_saving"])
-    b_gw = float(cn["B_gw_consumptive_credit"])
-    d_vl = float(cn["delta_vleach_field_leaching_increment"])
-    net_dep = float(wat["basin_net_depletion_change_km3_yr"])
-    net_act = float(wat["basin_net_depletion_change_actual_et_km3_yr"])
-    d_s = float(gs["delta_s_salt_import_mt_yr"])
-    n_rescued = int(gs["paradox_basins_relieved_to_blue_feasible"])
-    n_res_act = int(gs.get("paradox_basins_relieved_actual", 0))
-    n_unrescued = int(gs["paradox_still_exceeded_post_basins"])
-
-    fig = plt.figure(figsize=(181 / 25.4, 58 / 25.4))
-    ax = fig.add_axes([0.010, 0.04, 0.980, 0.92])
-    ax.set_xlim(0.0, 10.2)
-    ax.set_ylim(0.0, 3.45)
-    ax.axis("off")
-
-    def draw_accent_card(x: float, y: float, w: float, h: float, title: str, body: str, accent: str, fill: str = "#FFFFFF", body_fs: float = 5.45) -> None:
-        outer = mpl.patches.FancyBboxPatch(
-            (x, y), w, h,
-            boxstyle="round,pad=0.0,rounding_size=0.07",
-            facecolor=fill, edgecolor="#D6D9DD", linewidth=0.55, zorder=3,
-        )
-        ax.add_patch(outer)
-        stripe = mpl.patches.FancyBboxPatch(
-            (x + 0.012, y + 0.05), 0.055, h - 0.10,
-            boxstyle="round,pad=0.0,rounding_size=0.02",
-            facecolor=accent, edgecolor="none", zorder=4,
-        )
-        ax.add_patch(stripe)
-        ax.text(x + 0.12, y + h * 0.65, title, ha="left", va="center", fontsize=6.4, fontweight="bold", color="#111111", zorder=5)
-        ax.text(x + 0.12, y + h * 0.29, body, ha="left", va="center", fontsize=body_fs, color="#333333", zorder=5)
-
-    def draw_funnel_tier(xc: float, y: float, w: float, h: float, title: str, body: str, fill: str, edge: str, lw: float = 0.55) -> None:
-        box_t = mpl.patches.FancyBboxPatch(
-            (xc - w / 2, y), w, h,
-            boxstyle="round,pad=0.0,rounding_size=0.07",
-            facecolor=fill, edgecolor=edge, linewidth=lw, zorder=3,
-        )
-        ax.add_patch(box_t)
-        ax.text(xc, y + h * 0.65, title, ha="center", va="center", fontsize=6.4, fontweight="bold", color="#111111", zorder=5)
-        ax.text(xc, y + h * 0.29, body, ha="center", va="center", fontsize=5.35, color="#222222", zorder=5)
-
-    def draw_arrow(x1: float, y1: float, x2: float, y2: float, col: str = "#555555", lw: float = 0.95) -> None:
-        ax.annotate(
-            "", xy=(x2, y2), xytext=(x1, y1),
-            arrowprops={"arrowstyle": "->,head_width=0.14,head_length=0.19", "color": col, "lw": lw},
-            zorder=2,
-        )
-
-    # Column 1: Self-reinforcing leaching-water paradox (baseline 1991-2019 cycle)
-    ax.text(0.0, 3.24, "Leaching-water paradox (baseline)", ha="left", va="center", fontsize=7.0, fontweight="bold", color="#7A2424")
-    draw_accent_card(0.00, 1.76, 1.94, 1.14, "Freshwater scarcity", f"{n_exc}/{n_maj} basins > SBWA", PARADOX_COLORS["PARADOX_INSOLVENT_BLUE_AND_GW"], "#FDF6F6")
-    draw_accent_card(2.42, 1.76, 1.94, 1.14, "Brackish & return reuse", r"Applied $\mathrm{EC_w}\uparrow$", PARADOX_COLORS["GW_DEPLETION_ONLY"], "#FEFAF2")
-    draw_accent_card(2.42, 0.12, 1.94, 1.14, r"Baseline LR$\uparrow$ & salt load", rf"$\mathit{{V}}_{{\mathrm{{leach}}}}$={vl_salt:.1f} ({vl_amb:.1f} all) km$^3$ yr$^{{-1}}$, {s_in_pre:.0f} Mt yr$^{{-1}}$", PARADOX_COLORS["PARADOX_BLUE_WATER_EXCEEDED"], "#FDF7F5", body_fs=4.75)
-    draw_accent_card(0.00, 0.12, 1.94, 1.14, "Modeled salt debt", rf"{debt_mt:.1f} Mt yr$^{{-1}}$ ({debt_pct:.1f}% input)", PARADOX_COLORS["PARADOX_INSOLVENT_BLUE_AND_GW"], "#FDF6F6")
-
-    draw_arrow(1.96, 2.33, 2.39, 2.33, PARADOX_COLORS["PARADOX_INSOLVENT_BLUE_AND_GW"], lw=1.05)
-    draw_arrow(3.39, 1.72, 3.39, 1.30, PARADOX_COLORS["GW_DEPLETION_ONLY"], lw=1.05)
-    draw_arrow(2.39, 0.69, 1.96, 0.69, PARADOX_COLORS["PARADOX_BLUE_WATER_EXCEEDED"], lw=1.05)
-    draw_arrow(0.97, 1.30, 0.97, 1.72, PARADOX_COLORS["PARADOX_INSOLVENT_BLUE_AND_GW"], lw=1.05)
-    ax.text(2.18, 1.51, "Leaching\nparadox", ha="center", va="center", fontsize=6.0, fontweight="bold", color="#8C2323")
-
-    # Bridging arrow from paradox to levers
-    draw_arrow(4.39, 1.51, 4.60, 1.51, "#666666", lw=1.0)
-
-    # Column 2: Three intervention levers (post-intervention feedbacks)
-    ax.text(4.63, 3.24, "Intervention levers", ha="left", va="center", fontsize=7.0, fontweight="bold", color="#222222")
-    draw_accent_card(4.63, 2.06, 2.58, 0.84, "1. Blending reference", rf"$\mathrm{{EC_w^*}}_{{90}}$={ecw_star:.2f} dS m$^{{-1}}$ ($\mathit{{P}}$={p_pen + 1e-9:.1f} km$^3$ yr$^{{-1}}$, $\Delta\mathit{{S}}$=+{d_s:.0f} Mt yr$^{{-1}}$)", NW_FIG1_PALETTE["lever_blend"], "#F4F8FC", body_fs=4.75)
-    draw_accent_card(4.63, 1.09, 2.58, 0.84, "2. Soil hydraulics", rf"$\mathit{{K_s}}$ +{ks_pct:.0f}%, WUE +{wue_pct:.1f}% ($\mathit{{H}}_{{\mathrm{{cons}}}}^*$)", NW_FIG1_PALETTE["lever_hyd"], "#F2FAF7", body_fs=5.45)
-    draw_accent_card(4.63, 0.12, 2.58, 0.84, "3. Demand caps & transition", f"Enforce ET cap · shift {n_unrescued} exceeded", NW_FIG1_PALETTE["lever_cap"], "#F7F5FA", body_fs=5.4)
-
-    # Column 3: Narrowing 3-tier accounting funnel
-    ax.text(7.48, 3.24, "Three-tier accounting", ha="left", va="center", fontsize=7.0, fontweight="bold", color="#222222")
-    xc_f = 8.82
-    draw_arrow(7.23, 2.48, 7.45, 2.48, NW_FIG1_PALETTE["lever_blend"], lw=0.9)
-    draw_arrow(7.23, 1.51, 7.55, 1.51, NW_FIG1_PALETTE["lever_hyd"], lw=0.9)
-    draw_arrow(7.23, 0.54, 7.52, 0.54, NW_FIG1_PALETTE["lever_cap"], lw=0.9)
-
-    draw_funnel_tier(xc_f, 2.06, 2.74, 0.84, "Withdrawal", rf"$\Delta\mathit{{F}}$ = {d_f:.1f}, $\mathit{{H}}_{{\mathrm{{wd}}}}^*$ = {h_wd + 1e-6:.1f} km$^3$ yr$^{{-1}}$", "#EBF2F8", "#8CAED0")
-    draw_funnel_tier(xc_f, 1.09, 2.54, 0.84, "Consumption (Ret = 0)", rf"$\mathit{{H}}_{{\mathrm{{cons}}}}^*$={h_cons:.1f}, $\mathit{{B}}_{{\mathrm{{gw}}}}$={b_gw:.1f}, −$\Delta\mathit{{V}}_l$=−{d_vl:.1f} km$^3$ yr$^{{-1}}$", "#EAF4F1", "#7FBAA6")
-    net_act_str = f"−{abs(net_act):.1f}" if net_act < 0 else f"+{net_act:.1f}"
-    draw_funnel_tier(xc_f, 0.12, 2.60, 0.84, "Basin closure (cap vs act.)", rf"Cap: +{net_dep:.1f} ({n_rescued}/{n_exc}) · Act: {net_act_str} ({n_res_act}/{n_exc})", "#FBECEB", PARADOX_COLORS["PARADOX_INSOLVENT_BLUE_AND_GW"], lw=0.85)
-    draw_arrow(xc_f, 2.05, xc_f, 1.94, "#777777", lw=0.8)
-    draw_arrow(xc_f, 1.08, xc_f, 0.97, "#777777", lw=0.8)
-
-    summary = [
-        ("Major basins", n_maj, "count"), ("Exceeded basins", n_exc, "count"),
-        ("Leaching on salt cells", vl_salt, "km3/yr"), ("Leaching on all cells", vl_amb, "km3/yr"),
-        ("Salt imports in major basins", s_in_pre, "Mt/yr"), ("Modeled salt debt", debt_mt, "Mt/yr"),
-        ("Mixed-production ECw90", ecw_star, "dS/m"), ("Withdrawal penalty", p_pen, "km3/yr"),
-        ("Increase in salt applied to fields", d_s, "Mt/yr"), ("Hydraulic conductivity change", ks_pct, "%"),
-        ("Water use efficiency change", wue_pct, "%"), ("Net freshwater withdrawal relief", d_f, "km3/yr"),
-        ("Hydraulic withdrawal relief under equal production", h_wd, "km3/yr"),
-        ("Equal-production consumptive relief", h_cons, "km3/yr"), ("Groundwater credit", b_gw, "km3/yr"),
-        ("Incremental leaching", d_vl, "km3/yr"), ("Net relief under caps", net_dep, "km3/yr"),
-        ("Net relief under verified ET", net_act, "km3/yr"), ("Basins rescued under caps", n_rescued, "count"),
-        ("Basins rescued under verified ET", n_res_act, "count")]
-    pd.DataFrame(summary,columns=["quantity","value","unit"]).to_csv(OUT_PANELS/"ED_Fig1_accounting.csv",index=False)
-    save_pub_figure(fig, SUP_DIR / "ED_Fig1_Conceptual_Framework_Three_Tier.pdf", SUP_DIR / "ED_Fig1_Conceptual_Framework_Three_Tier.png", "ED_Fig1")
 
 
 def build_fig1() -> None:
@@ -1771,14 +1637,12 @@ def build_fig3() -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate Nature Water Main Figures 1-3 and Supplementary Fig. 1.")
-    parser.add_argument("--only", choices=["fig1", "figs1", "fig2", "fig3", "all"], default="all")
+    parser = argparse.ArgumentParser(description="Generate Journal of Hydrology Main Figures 1-3.")
+    parser.add_argument("--only", choices=["fig1", "fig2", "fig3", "all"], default="all")
     args = parser.parse_args()
 
     setup_mpl_style()
     print(f"Generating revised Figures (target={args.only})...")
-    if args.only in ("all", "fig1", "figs1"):
-        build_figS1_schematic()
     if args.only in ("all", "fig1"):
         build_fig1()
     if args.only in ("all", "fig2"):

@@ -1,0 +1,524 @@
+{
+  "script": "hydrological_assumption_sensitivity.py",
+  "alpha_basin_median_on_salt_cells": 1.0,
+  "alpha_cell_median_on_salt_cells": 1.0,
+  "et_denominator_only_wue_models": {
+    "verified_et_combined_AB": {
+      "all": {
+        "k": 225,
+        "n_clusters": 27,
+        "preliminary_low_cluster_flag": false,
+        "mu_lnrr": 0.1925,
+        "se_cr": 0.0329,
+        "se_model": 0.0329,
+        "ci95": [
+          0.1249,
+          0.2601
+        ],
+        "pi95": [
+          -0.1371,
+          0.5221
+        ],
+        "pct_change": 21.23,
+        "pct_ci95": [
+          13.31,
+          29.7
+        ],
+        "pct_pi95": [
+          -12.81,
+          68.55
+        ],
+        "p_val": 4e-06,
+        "tau2_between": 0.02076,
+        "tau2_within": 0.00387,
+        "I2_pct": 82.2,
+        "status": "OK"
+      },
+      "sodic": {
+        "k": 42,
+        "n_clusters": 4,
+        "preliminary_low_cluster_flag": true,
+        "mu_lnrr": 0.316,
+        "se_cr": 0.096,
+        "se_model": 0.096,
+        "ci95": [
+          0.0104,
+          0.6217
+        ],
+        "pi95": [
+          -0.2928,
+          0.9249
+        ],
+        "pct_change": 37.17,
+        "pct_ci95": [
+          1.04,
+          86.2
+        ],
+        "pct_pi95": [
+          -25.39,
+          152.15
+        ],
+        "p_val": 0.046062,
+        "tau2_between": 0.02738,
+        "tau2_within": 0.0,
+        "I2_pct": 0.0,
+        "status": "OK"
+      },
+      "saline": {
+        "k": 183,
+        "n_clusters": 24,
+        "preliminary_low_cluster_flag": false,
+        "mu_lnrr": 0.1787,
+        "se_cr": 0.0335,
+        "se_model": 0.0335,
+        "ci95": [
+          0.1094,
+          0.248
+        ],
+        "pi95": [
+          -0.1399,
+          0.4974
+        ],
+        "pct_change": 19.57,
+        "pct_ci95": [
+          11.57,
+          28.15
+        ],
+        "pct_pi95": [
+          -13.06,
+          64.44
+        ],
+        "p_val": 2e-05,
+        "tau2_between": 0.01845,
+        "tau2_within": 0.00416,
+        "I2_pct": 84.3,
+        "status": "OK"
+      }
+    },
+    "direct_et_only_A": {
+      "all": {
+        "k": 148,
+        "n_clusters": 20,
+        "preliminary_low_cluster_flag": false,
+        "mu_lnrr": 0.1989,
+        "se_cr": 0.0421,
+        "se_model": 0.0421,
+        "ci95": [
+          0.1108,
+          0.2871
+        ],
+        "pi95": [
+          -0.1534,
+          0.5513
+        ],
+        "pct_change": 22.01,
+        "pct_ci95": [
+          11.71,
+          33.25
+        ],
+        "pct_pi95": [
+          -14.23,
+          73.55
+        ],
+        "p_val": 0.000148,
+        "tau2_between": 0.02657,
+        "tau2_within": 0.0,
+        "I2_pct": 10.6,
+        "status": "OK"
+      },
+      "sodic": {
+        "k": 26,
+        "n_clusters": 3,
+        "preliminary_low_cluster_flag": true,
+        "mu_lnrr": 0.3676,
+        "se_cr": 0.1087,
+        "se_model": 0.1087,
+        "ci95": [
+          -0.1,
+          0.8352
+        ],
+        "pi95": [
+          -0.4743,
+          1.2095
+        ],
+        "pct_change": 44.42,
+        "pct_ci95": [
+          -9.52,
+          130.53
+        ],
+        "pct_pi95": [
+          -37.77,
+          235.18
+        ],
+        "p_val": 0.077403,
+        "tau2_between": 0.02648,
+        "tau2_within": 0.0,
+        "I2_pct": 0.0,
+        "status": "OK"
+      },
+      "saline": {
+        "k": 122,
+        "n_clusters": 18,
+        "preliminary_low_cluster_flag": false,
+        "mu_lnrr": 0.1765,
+        "se_cr": 0.0402,
+        "se_model": 0.0402,
+        "ci95": [
+          0.0916,
+          0.2614
+        ],
+        "pi95": [
+          -0.1335,
+          0.4865
+        ],
+        "pct_change": 19.3,
+        "pct_ci95": [
+          9.59,
+          29.88
+        ],
+        "pct_pi95": [
+          -12.5,
+          62.67
+        ],
+        "p_val": 0.000404,
+        "tau2_between": 0.01997,
+        "tau2_within": 0.0,
+        "I2_pct": 0.0,
+        "status": "OK"
+      }
+    },
+    "supply_iwue_only_C": {
+      "all": {
+        "k": 181,
+        "n_clusters": 31,
+        "preliminary_low_cluster_flag": false,
+        "mu_lnrr": 0.3156,
+        "se_cr": 0.059,
+        "se_model": 0.059,
+        "ci95": [
+          0.1951,
+          0.436
+        ],
+        "pi95": [
+          -0.3793,
+          1.0104
+        ],
+        "pct_change": 37.1,
+        "pct_ci95": [
+          21.54,
+          54.66
+        ],
+        "pct_pi95": [
+          -31.56,
+          174.68
+        ],
+        "p_val": 9e-06,
+        "tau2_between": 0.09205,
+        "tau2_within": 0.02023,
+        "I2_pct": 96.7,
+        "status": "OK"
+      },
+      "sodic": {
+        "k": 1,
+        "status": "INSUFFICIENT_K"
+      },
+      "saline": {
+        "k": 180,
+        "n_clusters": 30,
+        "preliminary_low_cluster_flag": false,
+        "mu_lnrr": 0.3097,
+        "se_cr": 0.0601,
+        "se_model": 0.0601,
+        "ci95": [
+          0.1869,
+          0.4325
+        ],
+        "pi95": [
+          -0.3907,
+          1.0101
+        ],
+        "pct_change": 36.3,
+        "pct_ci95": [
+          20.54,
+          54.11
+        ],
+        "pct_pi95": [
+          -32.34,
+          174.58
+        ],
+        "p_val": 1.6e-05,
+        "tau2_between": 0.09342,
+        "tau2_within": 0.02025,
+        "I2_pct": 96.7,
+        "status": "OK"
+      }
+    },
+    "note": "Of 28 verified-ET families (A+B), 27 report paired WUE contrasts in pillar2_armB_merged_current.csv (10.1016/j.still.2026.107425 reports ET in mm without WUE)."
+  },
+  "cases": [
+    {
+      "case_id": "baseline_steady_lr",
+      "label": "Baseline steady-state LR (1.0x)",
+      "lr_scale": 1.0,
+      "et_ratio_used": 1.0016,
+      "mu_sodic_used": 0.2908,
+      "mu_saline_used": 0.2399,
+      "vleach_all_irrig_km3_yr": 15.09,
+      "vleach_salt_cells_km3_yr": 10.48,
+      "baseline_exceeded_basins": 80,
+      "leaching_flipped_basins": 4,
+      "baseline_salt_debt_mt_yr": 130.23,
+      "baseline_salt_input_major_mt_yr": 385.37,
+      "B_gross_km3_yr": 209.39,
+      "P_penalty_km3_yr": 31.25,
+      "deltaF_km3_yr": 178.14,
+      "delta_vleach_km3_yr": 13.43,
+      "H_cons_km3_yr": 83.99,
+      "H_wd_km3_yr": 187.29,
+      "H_obs_km3_yr": -0.82,
+      "net_relief_cap_km3_yr": 72.72,
+      "net_relief_et_km3_yr": -12.08,
+      "rescued_cap": 12,
+      "still_exceeded_cap": 69,
+      "rescued_et": 0,
+      "still_exceeded_et": 83,
+      "zone1_cap_mha": 47.98,
+      "zone2_cap_mha": 20.07,
+      "zone3_cap_mha": 29.07,
+      "zone3_et_mha": 36.1,
+      "salt_debt_post_cap_mt_yr": 178.35,
+      "salt_debt_post_et_mt_yr": 285.65
+    },
+    {
+      "case_id": "transient_lr_070",
+      "label": "Transient LR scaling (0.7x steady-state)",
+      "lr_scale": 0.7,
+      "et_ratio_used": 1.0016,
+      "mu_sodic_used": 0.2908,
+      "mu_saline_used": 0.2399,
+      "vleach_all_irrig_km3_yr": 10.39,
+      "vleach_salt_cells_km3_yr": 7.19,
+      "baseline_exceeded_basins": 79,
+      "leaching_flipped_basins": 3,
+      "baseline_salt_debt_mt_yr": 126.61,
+      "baseline_salt_input_major_mt_yr": 379.92,
+      "B_gross_km3_yr": 209.47,
+      "P_penalty_km3_yr": 21.75,
+      "deltaF_km3_yr": 187.72,
+      "delta_vleach_km3_yr": 9.27,
+      "H_cons_km3_yr": 83.99,
+      "H_wd_km3_yr": 187.29,
+      "H_obs_km3_yr": -0.82,
+      "net_relief_cap_km3_yr": 76.88,
+      "net_relief_et_km3_yr": -7.93,
+      "rescued_cap": 12,
+      "still_exceeded_cap": 68,
+      "rescued_et": 0,
+      "still_exceeded_et": 81,
+      "zone1_cap_mha": 48.67,
+      "zone2_cap_mha": 19.38,
+      "zone3_cap_mha": 29.07,
+      "zone3_et_mha": 36.04,
+      "salt_debt_post_cap_mt_yr": 169.68,
+      "salt_debt_post_et_mt_yr": 278.18
+    },
+    {
+      "case_id": "transient_lr_050",
+      "label": "Transient LR scaling (0.5x steady-state)",
+      "lr_scale": 0.5,
+      "et_ratio_used": 1.0016,
+      "mu_sodic_used": 0.2908,
+      "mu_saline_used": 0.2399,
+      "vleach_all_irrig_km3_yr": 7.34,
+      "vleach_salt_cells_km3_yr": 5.07,
+      "baseline_exceeded_basins": 79,
+      "leaching_flipped_basins": 3,
+      "baseline_salt_debt_mt_yr": 123.48,
+      "baseline_salt_input_major_mt_yr": 376.48,
+      "B_gross_km3_yr": 209.49,
+      "P_penalty_km3_yr": 15.48,
+      "deltaF_km3_yr": 194.01,
+      "delta_vleach_km3_yr": 6.56,
+      "H_cons_km3_yr": 83.99,
+      "H_wd_km3_yr": 187.29,
+      "H_obs_km3_yr": -0.82,
+      "net_relief_cap_km3_yr": 79.59,
+      "net_relief_et_km3_yr": -5.22,
+      "rescued_cap": 13,
+      "still_exceeded_cap": 67,
+      "rescued_et": 0,
+      "still_exceeded_et": 80,
+      "zone1_cap_mha": 49.45,
+      "zone2_cap_mha": 19.6,
+      "zone3_cap_mha": 28.07,
+      "zone3_et_mha": 36.02,
+      "salt_debt_post_cap_mt_yr": 166.47,
+      "salt_debt_post_et_mt_yr": 273.79
+    },
+    {
+      "case_id": "actual_c_basin_cap",
+      "label": "Actual-consumption cap (basin-level C_act <= max[atotuse, 0])",
+      "lr_scale": 1.0,
+      "et_ratio_used": 1.0016,
+      "mu_sodic_used": 0.2908,
+      "mu_saline_used": 0.2399,
+      "vleach_all_irrig_km3_yr": 11.27,
+      "vleach_salt_cells_km3_yr": 7.41,
+      "baseline_exceeded_basins": 77,
+      "leaching_flipped_basins": 1,
+      "baseline_salt_debt_mt_yr": 111.27,
+      "baseline_salt_input_major_mt_yr": 316.51,
+      "B_gross_km3_yr": 172.54,
+      "P_penalty_km3_yr": 20.99,
+      "deltaF_km3_yr": 151.56,
+      "delta_vleach_km3_yr": 9.15,
+      "H_cons_km3_yr": 70.74,
+      "H_wd_km3_yr": 155.57,
+      "H_obs_km3_yr": -0.69,
+      "net_relief_cap_km3_yr": 63.71,
+      "net_relief_et_km3_yr": -7.71,
+      "rescued_cap": 10,
+      "still_exceeded_cap": 67,
+      "rescued_et": 0,
+      "still_exceeded_et": 78,
+      "zone1_cap_mha": 47.83,
+      "zone2_cap_mha": 19.53,
+      "zone3_cap_mha": 29.75,
+      "zone3_et_mha": 35.97,
+      "salt_debt_post_cap_mt_yr": 164.41,
+      "salt_debt_post_et_mt_yr": 239.57
+    },
+    {
+      "case_id": "actual_c_cell_cap",
+      "label": "Actual-consumption cap (cell-level C_act <= max[atotuse, 0])",
+      "lr_scale": 1.0,
+      "et_ratio_used": 1.0016,
+      "mu_sodic_used": 0.2908,
+      "mu_saline_used": 0.2399,
+      "vleach_all_irrig_km3_yr": 7.5,
+      "vleach_salt_cells_km3_yr": 4.86,
+      "baseline_exceeded_basins": 77,
+      "leaching_flipped_basins": 1,
+      "baseline_salt_debt_mt_yr": 78.3,
+      "baseline_salt_input_major_mt_yr": 233.74,
+      "B_gross_km3_yr": 124.35,
+      "P_penalty_km3_yr": 14.43,
+      "deltaF_km3_yr": 109.92,
+      "delta_vleach_km3_yr": 6.41,
+      "H_cons_km3_yr": 53.96,
+      "H_wd_km3_yr": 114.76,
+      "H_obs_km3_yr": -0.53,
+      "net_relief_cap_km3_yr": 49.58,
+      "net_relief_et_km3_yr": -4.91,
+      "rescued_cap": 9,
+      "still_exceeded_cap": 68,
+      "rescued_et": 0,
+      "still_exceeded_et": 78,
+      "zone1_cap_mha": 41.52,
+      "zone2_cap_mha": 23.73,
+      "zone3_cap_mha": 31.88,
+      "zone3_et_mha": 35.97,
+      "salt_debt_post_cap_mt_yr": 133.74,
+      "salt_debt_post_et_mt_yr": 171.98
+    },
+    {
+      "case_id": "verified_et_wue_split",
+      "label": "Verified-ET-only WUE gain in Eq. (8) (sodicity-stratified, k=225, 27 families)",
+      "lr_scale": 1.0,
+      "et_ratio_used": 1.0016,
+      "mu_sodic_used": 0.316,
+      "mu_saline_used": 0.1787,
+      "vleach_all_irrig_km3_yr": 15.09,
+      "vleach_salt_cells_km3_yr": 10.48,
+      "baseline_exceeded_basins": 80,
+      "leaching_flipped_basins": 4,
+      "baseline_salt_debt_mt_yr": 130.23,
+      "baseline_salt_input_major_mt_yr": 385.37,
+      "B_gross_km3_yr": 209.39,
+      "P_penalty_km3_yr": 31.25,
+      "deltaF_km3_yr": 178.14,
+      "delta_vleach_km3_yr": 13.43,
+      "H_cons_km3_yr": 69.17,
+      "H_wd_km3_yr": 154.32,
+      "H_obs_km3_yr": -0.82,
+      "net_relief_cap_km3_yr": 57.91,
+      "net_relief_et_km3_yr": -12.08,
+      "rescued_cap": 8,
+      "still_exceeded_cap": 73,
+      "rescued_et": 0,
+      "still_exceeded_et": 83,
+      "zone1_cap_mha": 45.23,
+      "zone2_cap_mha": 19.28,
+      "zone3_cap_mha": 32.61,
+      "zone3_et_mha": 36.1,
+      "salt_debt_post_cap_mt_yr": 192.77,
+      "salt_debt_post_et_mt_yr": 285.65
+    },
+    {
+      "case_id": "verified_et_wue_pooled",
+      "label": "Verified-ET-only WUE gain in Eq. (8) (pooled uniform +21.2%, k=225, 27 families)",
+      "lr_scale": 1.0,
+      "et_ratio_used": 1.0016,
+      "mu_sodic_used": 0.1925,
+      "mu_saline_used": 0.1925,
+      "vleach_all_irrig_km3_yr": 15.09,
+      "vleach_salt_cells_km3_yr": 10.48,
+      "baseline_exceeded_basins": 80,
+      "leaching_flipped_basins": 4,
+      "baseline_salt_debt_mt_yr": 130.23,
+      "baseline_salt_input_major_mt_yr": 385.37,
+      "B_gross_km3_yr": 209.39,
+      "P_penalty_km3_yr": 31.25,
+      "deltaF_km3_yr": 178.14,
+      "delta_vleach_km3_yr": 13.43,
+      "H_cons_km3_yr": 67.06,
+      "H_wd_km3_yr": 149.52,
+      "H_obs_km3_yr": -0.82,
+      "net_relief_cap_km3_yr": 55.8,
+      "net_relief_et_km3_yr": -12.08,
+      "rescued_cap": 6,
+      "still_exceeded_cap": 75,
+      "rescued_et": 0,
+      "still_exceeded_et": 83,
+      "zone1_cap_mha": 44.42,
+      "zone2_cap_mha": 17.93,
+      "zone3_cap_mha": 34.77,
+      "zone3_et_mha": 36.1,
+      "salt_debt_post_cap_mt_yr": 197.58,
+      "salt_debt_post_et_mt_yr": 285.65
+    },
+    {
+      "case_id": "direct_et_wue_split",
+      "label": "Direct-ET-only WUE gain in Eq. (8) (sodicity-stratified, k=148, 20 families)",
+      "lr_scale": 1.0,
+      "et_ratio_used": 0.995,
+      "mu_sodic_used": 0.3676,
+      "mu_saline_used": 0.1765,
+      "vleach_all_irrig_km3_yr": 15.09,
+      "vleach_salt_cells_km3_yr": 10.48,
+      "baseline_exceeded_basins": 80,
+      "leaching_flipped_basins": 4,
+      "baseline_salt_debt_mt_yr": 130.23,
+      "baseline_salt_input_major_mt_yr": 385.37,
+      "B_gross_km3_yr": 209.39,
+      "P_penalty_km3_yr": 31.25,
+      "deltaF_km3_yr": 178.14,
+      "delta_vleach_km3_yr": 13.43,
+      "H_cons_km3_yr": 70.95,
+      "H_wd_km3_yr": 158.32,
+      "H_obs_km3_yr": 2.55,
+      "net_relief_cap_km3_yr": 59.69,
+      "net_relief_et_km3_yr": -8.71,
+      "rescued_cap": 9,
+      "still_exceeded_cap": 72,
+      "rescued_et": 0,
+      "still_exceeded_et": 83,
+      "zone1_cap_mha": 45.23,
+      "zone2_cap_mha": 19.3,
+      "zone3_cap_mha": 32.59,
+      "zone3_et_mha": 36.09,
+      "salt_debt_post_cap_mt_yr": 191.03,
+      "salt_debt_post_et_mt_yr": 285.15
+    }
+  ]
+}
